@@ -2,6 +2,7 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
+import { getOrCreateUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -61,7 +62,7 @@ export async function resolveIssue(data: z.infer<typeof resolveIssueSchema>) {
   const { userId: clerkId } = await auth();
   if (!clerkId) throw new Error("Unauthorized");
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { clerkId } });
+  const user = await getOrCreateUser();
   const validated = resolveIssueSchema.parse(data);
 
   const issue = await prisma.issue.update({

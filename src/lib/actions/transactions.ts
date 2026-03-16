@@ -2,6 +2,7 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
+import { getOrCreateUser } from "@/lib/auth";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 
@@ -97,7 +98,7 @@ export async function overrideTransaction(data: z.infer<typeof overrideSchema>) 
   const { userId: clerkId } = await auth();
   if (!clerkId) throw new Error("Unauthorized");
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { clerkId } });
+  const user = await getOrCreateUser();
   const validated = overrideSchema.parse(data);
 
   const tx = await prisma.canonicalTransaction.findUniqueOrThrow({

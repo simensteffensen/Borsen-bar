@@ -2,6 +2,7 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
+import { getOrCreateUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -21,7 +22,7 @@ export async function createDataSource(formData: FormData) {
   const { userId: clerkId } = await auth();
   if (!clerkId) throw new Error("Unauthorized");
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { clerkId } });
+  const user = await getOrCreateUser();
 
   const data = createDataSourceSchema.parse({
     workspaceId: formData.get("workspaceId"),
@@ -57,7 +58,7 @@ export async function importCsvFile(
   const { userId: clerkId } = await auth();
   if (!clerkId) throw new Error("Unauthorized");
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { clerkId } });
+  const user = await getOrCreateUser();
 
   // Verify access
   const member = await prisma.workspaceMember.findFirst({
