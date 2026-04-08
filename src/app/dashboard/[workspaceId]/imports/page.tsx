@@ -66,10 +66,9 @@ export default async function ImportsPage({
         <ImportOptionCard
           icon="🔗"
           title="Wallet address"
-          description="Scan an Ethereum, Solana, or other chain address"
+          description="Scan an Ethereum, Polygon, Arbitrum, Optimism, or BSC address"
           type="WALLET_ADDRESS"
           workspaceId={workspaceId}
-          comingSoon
         />
       </div>
 

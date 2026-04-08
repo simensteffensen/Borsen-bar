@@ -2,6 +2,7 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
+import { getOrCreateUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -16,9 +17,7 @@ export async function createWorkspace(formData: FormData) {
   const { userId: clerkId } = await auth();
   if (!clerkId) throw new Error("Unauthorized");
 
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { clerkId },
-  });
+  const user = await getOrCreateUser();
 
   const data = createWorkspaceSchema.parse({
     name: formData.get("name"),
@@ -67,7 +66,7 @@ export async function getWorkspace(id: string) {
   const { userId: clerkId } = await auth();
   if (!clerkId) throw new Error("Unauthorized");
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { clerkId } });
+  const user = await getOrCreateUser();
 
   return prisma.workspace.findFirst({
     where: {
